@@ -94,6 +94,22 @@ test("scoreSet keeps uncovered amplifiers at zero", () => {
   near(score, 1);
 });
 
+test("scoreSet ignores off-model modifiers", () => {
+  const base = scoreSet(
+    ["back_damage", "poison_damage"],
+    DEFAULTS.coverage,
+    DEFAULTS.weights,
+    "additive"
+  );
+  const withExtra = scoreSet(
+    ["back_damage", "poison_damage", "x:Biters crawl from the dead"],
+    DEFAULTS.coverage,
+    DEFAULTS.weights,
+    "additive"
+  );
+  near(withExtra, base);
+});
+
 test("tags gate the pool both ways", () => {
   const pool = buildPool("weapon", ["Shield"]);
   const ids = new Set(pool.minors.map((a) => a.id));

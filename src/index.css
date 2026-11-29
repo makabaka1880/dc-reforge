@@ -564,6 +564,7 @@ main.shell {
 
 .add-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
@@ -579,7 +580,19 @@ main.shell {
   font-size: 12.5px;
 }
 
-.add-row select:focus {
+.add-row .other-input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 2px;
+  background: var(--paper-2);
+  font-size: 12.5px;
+}
+
+.add-row select:focus,
+.add-row .other-input:focus {
   outline: none;
   border-color: var(--ink);
 }

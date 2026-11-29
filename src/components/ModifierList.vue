@@ -11,13 +11,19 @@ const props = defineProps({
   settings: { type: Object, required: true },
 });
 
+const OTHER = "__other";
 const pick = ref("");
+const other = ref("");
 
 const weights = computed(() => ({
   dotWeight: props.settings.dotWeight,
   utilWeight: props.settings.utilWeight,
   riskAversion: props.settings.riskAversion,
 }));
+
+const modelledCount = computed(
+  () => props.item.current.filter((id) => AFFIX_BY_ID.has(id)).length
+);
 
 const rows = computed(() => {
   const total = Math.max(props.result.slots, props.item.current.length);
@@ -30,7 +36,10 @@ const rows = computed(() => {
     }
     const affix = AFFIX_BY_ID.get(id);
     if (!affix) {
-      out.push({ affix: null });
+      out.push({
+        affix: null,
+        custom: id.startsWith("x:") ? id.slice(2) : id.split("_").join(" "),
+      });
       continue;
     }
     const value = affixValue(affix, props.coverage, weights.value);
@@ -70,7 +79,6 @@ function blocked(affix) {
   if (affix.tier === "major" && majorsOnRoll.value > 0) return "major used";
   if (affix.tier === "major" && props.settings.majorChance <= 0)
     return "majors off";
-  if (props.item.current.length >= props.result.slots) return "full";
   const clash = props.item.current.some((id) => {
     const other = AFFIX_BY_ID.get(id);
     return (
@@ -87,15 +95,22 @@ function optionLabel(affix) {
   return reason ? `${affix.name} — ${reason}` : affix.name;
 }
 
+const canAdd = computed(() =>
+  pick.value === OTHER ? !!other.value.trim() : !!pick.value
+);
+
 function add() {
+  if (pick.value === OTHER) {
+    const name = other.value.trim();
+    if (name) props.item.current.push(`x:${name}`);
+    other.value = "";
+    pick.value = "";
+    return;
+  }
   const affix = [...props.result.pool.minors, ...props.result.pool.majors].find(
     (a) => a.id === pick.value
   );
-  if (
-    affix &&
-    !blocked(affix) &&
-    props.item.current.length < props.result.slots
-  ) {
+  if (affix && !blocked(affix)) {
     props.item.current.push(affix.id);
   }
   pick.value = "";
@@ -110,7 +125,7 @@ function remove(index) {
   <section class="mods">
     <header class="mod-head">
       <span>Modifiers</span>
-      <span class="count">{{ item.current.length }}/{{ result.slots }}</span>
+      <span class="count">{{ modelledCount }}/{{ result.slots }}</span>
     </header>
 
     <table v-if="rows.length" class="mod-table">
@@ -123,7 +138,7 @@ function remove(index) {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(row, i) in rows" :key="row.affix ? row.affix.id : 'e' + i">
+        <tr v-for="(row, i) in rows" :key="i">
           <template v-if="row.affix">
             <td class="mod-name" :title="row.affix.text">
               <span v-if="row.affix.tier === 'major'" class="star" title="Major affix">★</span>
@@ -155,6 +170,28 @@ function remove(index) {
               </button>
             </td>
           </template>
+          <template v-else-if="row.custom">
+            <td class="mod-name">
+              {{ row.custom }}
+              <span
+                class="flag"
+                title="Off-model modifier: kept for reference, ignored in scoring"
+                >off-model</span
+              >
+            </td>
+            <td class="mod-text">—</td>
+            <td class="num mono">—</td>
+            <td class="num">
+              <button
+                type="button"
+                class="icon-btn"
+                :aria-label="'Remove ' + row.custom"
+                @click="remove(i)"
+              >
+                ×
+              </button>
+            </td>
+          </template>
           <template v-else>
             <td class="slot-empty" colspan="4">empty</td>
           </template>
@@ -162,12 +199,6 @@ function remove(index) {
       </tbody>
     </table>
     <p v-else class="line">No modifier slots at this gear power.</p>
-
-    <p v-if="item.current.length > result.slots" class="warn">
-      {{ item.current.length }} modifiers on {{ result.slots }} slot{{
-        result.slots === 1 ? "" : "s"
-      }} — remove {{ item.current.length - result.slots }} or raise level/quality.
-    </p>
 
     <div v-if="result.slots" class="add-row">
       <select v-model="pick" aria-label="Add modifier">
@@ -192,8 +223,18 @@ function remove(index) {
             {{ optionLabel(affix) }}
           </option>
         </optgroup>
+        <option :value="OTHER">Other modifier (off-model)…</option>
       </select>
-      <button type="button" class="btn" :disabled="!pick" @click="add">
+      <input
+        v-if="pick === OTHER"
+        v-model="other"
+        class="other-input"
+        placeholder="Modifier name"
+        aria-label="Off-model modifier name"
+        spellcheck="false"
+        @keydown.enter.prevent="add"
+      />
+      <button type="button" class="btn" :disabled="!canAdd" @click="add">
         Add
       </button>
     </div>

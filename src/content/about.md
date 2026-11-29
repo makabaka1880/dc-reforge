@@ -22,7 +22,7 @@ Reforging is treated as a sequential-search problem (McCall's optimal stopping),
 
 ## Using the desk
 
-Each tab is one item. Set its class, level, quality, base price and reforge budget, pick tags if the item has any, then describe the roll in hand. The verdict panel compares it with the threshold and lists the next reforge costs. The **Settings** tab holds the pool chance, valuation weights and kit status coverage; they apply to every item.
+Each tab is one item. Set its class, level, quality, base price and reforge budget, pick tags if the item has any, then describe the roll in hand. The verdict panel compares it with the threshold and lists the next reforge costs. Modifiers the model does not cover — flavour effects such as "Biters crawl from the dead" — can be added as off-model rows: they are listed for reference and ignored by the scoring. The **Settings** tab holds the pool chance, valuation weights and kit status coverage; they apply to every item.
 
 ## Sources and credit
 
