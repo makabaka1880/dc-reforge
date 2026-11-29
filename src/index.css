@@ -181,8 +181,12 @@ button {
   color: var(--chrome-muted);
 }
 
-.tab.settings {
+.tab.about {
   margin-left: auto;
+}
+
+.tab.settings {
+  margin-left: 0;
 }
 
 /* ---------- page ---------- */
@@ -234,6 +238,73 @@ main.shell {
   margin: 0;
   font-size: 17px;
   font-weight: 650;
+}
+
+.page-meta {
+  font: 10px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+/* ---------- about ---------- */
+
+.prose {
+  max-width: 76ch;
+  margin: 0 auto;
+  padding: 16px 0 4px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.prose h2 {
+  margin: 26px 0 8px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.prose h2:first-child {
+  margin-top: 4px;
+}
+
+.prose p {
+  margin: 0 0 12px;
+}
+
+.prose ul {
+  margin: 0 0 12px;
+  padding-left: 18px;
+}
+
+.prose li {
+  margin: 4px 0;
+}
+
+.prose strong {
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 2px;
+}
+
+.prose a:hover {
+  color: var(--ember);
+  text-decoration-color: var(--ember);
+}
+
+.prose code {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: #efeadf;
+  font: 11.5px var(--mono);
+  color: var(--ink);
 }
 
 /* ---------- item fields ---------- */

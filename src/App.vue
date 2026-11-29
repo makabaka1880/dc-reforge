@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from "vue";
 import ItemPage from "./components/ItemPage.vue";
 import SettingsPage from "./components/SettingsPage.vue";
+import AboutPage from "./components/AboutPage.vue";
 
 const settings = reactive({
   majorChance: 30,
@@ -104,6 +105,14 @@ function removeItem(item) {
         <button type="button" class="tab add" @click="addItem">+ Item</button>
         <button
           type="button"
+          class="tab about"
+          :class="{ active: active === 'about' }"
+          @click="active = 'about'"
+        >
+          About
+        </button>
+        <button
+          type="button"
           class="tab settings"
           :class="{ active: active === 'settings' }"
           @click="active = 'settings'"
@@ -120,6 +129,7 @@ function removeItem(item) {
         :item="currentItem"
         :settings="settings"
       />
+      <AboutPage v-else-if="active === 'about'" />
       <SettingsPage v-else :settings="settings" />
     </main>
 
